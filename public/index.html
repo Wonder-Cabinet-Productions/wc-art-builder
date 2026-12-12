@@ -2158,7 +2158,38 @@ async function exportAsset(a) {
 // Kept for the pipeline add-on and older muscle memory: exports the episode tile.
 function exportImage() { return exportAsset({ fmt: 'tile' }); }
 
-// One zip with every ready asset plus credits.md. Assets that fail are listed and the rest still export.
+// The images in the three panels, as files, so the art can be rebuilt from the export zip alone.
+// Uploads keep their original bytes and name. Unsplash search results are saved under Unsplash's own
+// download naming (name-ID-unsplash.jpg) so that re-uploading them fills in the credit automatically.
+async function sourceImageFiles() {
+  const files = [], failures = [], used = new Set(), seen = new Set();
+  for (const key of ['tl', 'bl', 'right']) {
+    const p = sourcePool.find(e => e.id === slotData[key].sourceId);
+    if (!p || seen.has(p.id)) continue;  // one image in two panels is saved once
+    seen.add(p.id);
+    let name = p.filename;
+    try {
+      const res = await fetch(p.fullUrl);
+      if (!res.ok) throw new Error('the image server answered ' + res.status);
+      const blob = await res.blob();
+      if (!name) {
+        const ext = (blob.type.split('/')[1] || 'jpg').replace('jpeg', 'jpg');
+        name = (slugify(p.photographer) || 'photo') + '-' + (p.unsplashId || p.code) + '-unsplash.' + ext;
+      }
+      // Two uploads can share a name; number the later one so neither is overwritten.
+      for (let n = 2, stem = name.replace(/(\.\w+)?$/, ''), ext = (name.match(/\.\w+$/) || [''])[0]; used.has(name); n++)
+        name = stem + ' (' + n + ')' + ext;
+      used.add(name);
+      files.push({ name, blob });
+    } catch (e) {
+      failures.push('source image ' + (name || p.code + ' (' + p.photographer + ')') + ': ' + e.message);
+    }
+  }
+  return { files, failures };
+}
+
+// One zip with every ready asset, credits.md and the source images. Anything that fails is listed and
+// the rest still export.
 async function exportAllReady() {
   const assets = assetList().filter(assetReady);
   if (!assets.length) return;
@@ -2189,12 +2220,18 @@ async function exportAllReady() {
     }
     const md = generateCreditsMarkdown();
     if (md) zip.file(base + '-credits.md', md);
-    if (failures.length) zip.file('EXPORT-ERRORS.txt', 'These assets failed to export:\n\n' + failures.join('\n') + '\n');
+    setExportStatus('Building ' + base + '.zip \u2014 adding the source images\u2026');
+    const src = await sourceImageFiles();
+    src.files.forEach(f => zip.file('source-images/' + f.name, f.blob));
+    const assetFailures = failures.length;
+    failures.push(...src.failures);
+    if (failures.length) zip.file('EXPORT-ERRORS.txt', 'These files failed to export:\n\n' + failures.join('\n') + '\n');
     setExportStatus('Compressing ' + base + '.zip\u2026');
     const out = await zip.generateAsync({ type: 'blob', compression: 'STORE' });
     downloadBlob(out, base + '.zip');
-    const done = assets.length - failures.length;
-    setExportStatus('Exported ' + base + '.zip: ' + done + ' image' + (done === 1 ? '' : 's') + (md ? ' and credits.md' : '') +
+    const done = assets.length - assetFailures, srcDone = src.files.length;
+    setExportStatus('Exported ' + base + '.zip: ' + done + ' image' + (done === 1 ? '' : 's') + (md ? ', credits.md' : '') +
+      ' and ' + srcDone + ' source image' + (srcDone === 1 ? '' : 's') +
       (failures.length ? '. ' + failures.length + ' failed \u2014 ' + failures.join('; ') : '.') + ' ' + DOWNLOAD_HINT, failures.length > 0);
   } catch (e) {
     setExportStatus('Export all failed: ' + e.message, true);

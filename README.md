@@ -127,9 +127,13 @@ them puts API access at risk.
 ## Output formats
 
 Everything the episode can produce is listed in **Export Preview** at the bottom of the page, each with
-its own Export button. **Export all ready** downloads one zip containing every ready asset plus
-`credits.md` (JSZip 3.10.1 from cdnjs, pinned with SRI; if it fails to load, the files download one at a
-time instead).
+its own Export button. **Export all ready** downloads one zip containing every ready asset,
+`credits.md`, and a `source-images/` folder holding the images in the three panels, so the art can be
+rebuilt later (to add a quote card, say) from the zip alone. Uploaded images keep their original file and
+name. Unsplash search results are saved as `photographer-name-ID-unsplash.jpg`, Unsplash's own download
+naming, so dropping them back into the tool fills in the credit. The zip uses JSZip 3.10.1 from cdnjs,
+pinned with SRI; if it fails to load, the assets and credits download one at a time instead, without the
+source images.
 
 | Asset | Size | Filename |
 |---|---|---|
