@@ -87,6 +87,14 @@
   .swatches { display: flex; gap: 0.4rem; flex: 1; align-items: center; }
   .swatch { width: 28px; height: 28px; border: 2px solid #444; cursor: pointer; padding: 0; }
   .swatch.active { border-color: #e8e8e8; }
+  .photo-row { align-items: flex-start; }
+  .photo-picker { flex: 1; min-width: 0; }
+  .photo-choices { display: flex; flex-wrap: wrap; gap: 0.3rem; max-height: 156px; overflow-y: auto; }
+  .photo-choice { width: 46px; height: 46px; padding: 0; border: 2px solid #444; background: #1a1a1a; color: #ccc; cursor: pointer; font-size: 0.75rem; }
+  .photo-choice:hover { border-color: #888; }
+  .photo-choice.active { border-color: #10a544; }
+  .photo-choice img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .photo-name { font-size: 0.75rem; color: #b0b0b0; margin-top: 0.3rem; line-height: 1.4; overflow-wrap: anywhere; }
   .swatch-name { font-size: 0.75rem; color: #b0b0b0; margin-left: 0.25rem; }
   .contrast-note { font-size: 0.75rem; line-height: 1.5; margin-top: 0.4rem; color: #a0a0a0; }
   .contrast-note.warn { color: #e0a040; }
@@ -285,12 +293,15 @@
           <option value="fade">Photo right</option>
         </select>
       </div>
-      <div class="control-row"><label for="quoteSlot">Photo</label>
-        <select id="quoteSlot" onchange="onQuoteSlot()"></select>
+      <div class="control-row photo-row"><label id="photoPickerLabel">Photo</label>
+        <div class="photo-picker">
+          <div class="photo-choices" id="photoChoices" role="group" aria-labelledby="photoPickerLabel"></div>
+          <p class="photo-name" id="photoName"></p>
+        </div>
       </div>
       <div class="control-row"><label>Colorway</label><div class="swatches" id="swatches"></div></div>
       <p class="contrast-note" id="quoteContrast"></p>
-      <p class="hint" style="margin-top:0.4rem">Click a card to set its layout, photo and colorway. Drag the preview to reposition its photo. Wording lives in the Episode &amp; Quotes tab.</p>
+      <p class="hint" style="margin-top:0.4rem">Click a card to set its layout, photo and colorway. Its photo can be anything in Your Images: pick it here, or click it in the tray while a quote tab is open. Drag the preview to reposition its photo. Wording lives in the Episode &amp; Quotes tab.</p>
     </div>
 
     <div class="panel">
@@ -401,7 +412,7 @@
 </section>
 
 <p class="instructions">
-  Upload or search for images and click one to place it in the active slot; drag to reposition.
+  Upload or search for images and click one to place it in the active slot, or on the selected card while a quote tab is open; drag to reposition.
   Everything the episode can produce is listed in Export Preview. Nothing is saved: reloading the page discards your work.
 </p>
 
@@ -544,17 +555,25 @@ const socialState = { slot: 'tl' };
 let nextCardId = 1;
 function newQuoteCard(from, text = '') {
   const look = from
-    ? { slot: cardSlot(from), speaker: cardSpeaker(from), panX: from.panX, panY: from.panY, zoom: from.zoom, colorway: from.colorway, layout: from.layout }
-    : { slot: 'right', speaker: 1, panX: 0.5, panY: 0.25, zoom: 1.0, colorway: 'night', layout: 'wash' };
+    ? { sourceId: from.sourceId, speaker: cardSpeaker(from), panX: from.panX, panY: from.panY, zoom: from.zoom, colorway: from.colorway, layout: from.layout }
+    : { sourceId: null, speaker: 1, panX: 0.5, panY: 0.25, zoom: 1.0, colorway: 'night', layout: 'wash' };
   return { id: nextCardId++, text, attr: '', ...look };
 }
 const quoteCards = [newQuoteCard()];
 let activeCard = quoteCards[0];
 
-// A card keeps its own speaker and photo panel, but Guest 2 reads as Guest 1 while hidden, so
-// switching back to two guests restores the card as it was.
+// A card keeps its own speaker, but Guest 2 reads as Guest 1 while hidden, so switching back to two
+// guests restores the card as it was.
 function cardSpeaker(card) { return twoGuests() ? card.speaker : 1; }
-function cardSlot(card) { return !twoGuests() && card.slot === 'rb' ? 'right' : card.slot; }
+// The tray image a card uses: the one picked for it (card.sourceId), or else whatever is in its
+// speaker's panel, so a quote doesn't land on the other guest's face by default.
+const speakerSlot = card => GUEST_SLOTS[cardSpeaker(card) - 1];
+function cardSource(card) {
+  const id = card.sourceId === null ? slotData[speakerSlot(card)].sourceId : card.sourceId;
+  return sourcePool.find(e => e.id === id) || null;
+}
+const cardImg = card => { const e = cardSource(card); return e ? e.img : null; };
+const cardReady = card => !!(card.text.trim() && cardImg(card));
 
 // Filename base follows the Guest field until the producer edits it by hand (clearing it resumes following).
 let exportNameEdited = false;
@@ -1066,6 +1085,7 @@ function addUploadToPool(dataUrl, filename, photographer, url, sourceType, sourc
 // SOURCE POOL
 // ══════════════════════════════════════════════════
 function renderPool() {
+  renderPhotoPicker();
   const container = document.getElementById('poolCards');
   const section = document.getElementById('sourcePool');
   const count = document.getElementById('poolCount');
@@ -1149,7 +1169,10 @@ function removeFromPool(id) {
   ALL_SLOTS.forEach(k => {
     if (slotData[k].sourceId === id) clearSlot(k);
   });
+  quoteCards.forEach(c => { if (c.sourceId === id) c.sourceId = null; });  // back to the speaker's panel
   renderPool();
+  updateCredits();
+  updateButtons();
 }
 
 function clearSlot(k) {
@@ -1194,7 +1217,6 @@ function setGuestCount(n) {
   if (!two && activeSlot === 'rb') setActiveSlot('right');
   slotKeys().forEach(renderSlot);
   syncFilenameBase();
-  syncQuoteSlotOptions();
   renderQuoteCards();
   updateCredits();
   updateButtons();
@@ -1209,6 +1231,8 @@ function syncZoomSlider(zoom) {
 function placeFromPool(id) {
   const entry = sourcePool.find(s => s.id === id);
   if (!entry) return;
+  // The panels are out of sight on the quote tabs, so there a tray click picks the card's photo.
+  if (isQuoteFormat(activeFormat)) { pickCardPhoto(entry.id); return; }
   const slot = activeSlot;
 
   entry.ready.then(() => {
@@ -1324,9 +1348,12 @@ function resetPosition() {
 // CREDITS DISPLAY
 // ══════════════════════════════════════════════════
 function updateCredits() {
+  renderPhotoPicker();  // Auto names the photo in the speaker's panel, which may just have changed
   const lines = [];
-  slotKeys().forEach(key => {
-    const s = slotData[key], label = slotLabel(key);
+  [
+    ...slotKeys().map(key => ({ s: slotData[key], label: slotLabel(key) })),
+    ...extraCardSources().map(({ entry, label }) => ({ s: { ...entry, sourceId: entry.id }, label }))
+  ].forEach(({ s, label }) => {
     if (!s.img) return;
     const poolEntry = sourcePool.find(p => p.id === s.sourceId);
     const el = document.createElement('span');
@@ -1833,8 +1860,7 @@ function layoutQuote(card, fmt) {
 // ctx is already scaled to base units; W/H are the output size in device pixels.
 function drawQuoteBackdrop(ctx, W, H, card, L, tune) {
   const cw = COLORWAYS[card.colorway], g = L.g, k = W / 1080;
-  const sd = slotData[cardSlot(card)];
-  const src = { img: sd.img, panX: card.panX, panY: card.panY, zoom: card.zoom };
+  const src = { img: cardImg(card), panX: card.panX, panY: card.panY, zoom: card.zoom };
   ctx.fillStyle = cw.field;
   ctx.fillRect(0, 0, L.BW, L.BH);
 
@@ -1887,9 +1913,9 @@ function drawQuoteBackdrop(ctx, W, H, card, L, tune) {
 // and adds a logo veil until the targets in CONTRAST are met. Cached per card look.
 const TUNE_SCALE = 0.25;
 function quoteTuning(card, fmt) {
-  const sd = slotData[cardSlot(card)];
+  const img = cardImg(card);
   const a = attributionText(card);
-  const key = [fmt, card.layout, card.colorway, card.text, a.name, a.tag, imgId(sd.img), card.panX, card.panY, card.zoom, fontsOk, FADE_VARIANT].join('|');
+  const key = [fmt, card.layout, card.colorway, card.text, a.name, a.tag, imgId(img), card.panX, card.panY, card.zoom, fontsOk, FADE_VARIANT].join('|');
   if (tuneCache.has(key)) return tuneCache.get(key);
 
   const L = layoutQuote(card, fmt), cw = COLORWAYS[card.colorway];
@@ -1911,7 +1937,7 @@ function quoteTuning(card, fmt) {
 
   const tune = { boost: 0, veil: 0 };
   let m = measure(tune);
-  if (card.layout === 'wash' && sd.img) {
+  if (card.layout === 'wash' && img) {
     while ((m.text < CONTRAST.text || m.mark < CONTRAST.mark) && tune.boost < 1) {
       tune.boost = Math.min(1, tune.boost + 0.125);
       m = measure(tune);
@@ -1934,7 +1960,7 @@ function quoteTuning(card, fmt) {
 
 // Which parts of a card fall short of the contrast targets (empty when it passes).
 function contrastShortfalls(card, fmt) {
-  if (!slotData[cardSlot(card)].img) return [];
+  if (!cardImg(card)) return [];
   const m = quoteTuning(card, fmt).contrast, out = [];
   if (m.text < CONTRAST.text) out.push('text');
   if (m.mark < CONTRAST.mark) out.push('quote mark');
@@ -2041,7 +2067,7 @@ function renderPreview() {
 
 function updateQuoteContrastNote() {
   const el = document.getElementById('quoteContrast');
-  if (!slotData[cardSlot(activeCard)].img) { el.textContent = ''; el.classList.remove('warn'); return; }
+  if (!cardImg(activeCard)) { el.textContent = ''; el.classList.remove('warn'); return; }
   const short = contrastShortfalls(activeCard, activeFormat);
   el.classList.toggle('warn', short.length > 0);
   el.textContent = short.length
@@ -2052,7 +2078,6 @@ function updateQuoteContrastNote() {
 // ══════════════════════════════════════════════════
 // EXPORT PREVIEW — every asset the episode can produce
 // ══════════════════════════════════════════════════
-const quoteSlotLabel = key => ({ right: twoGuests() ? 'Guest 1 panel' : 'right (guest) panel', rb: 'Guest 2 panel', tl: 'top left panel', bl: 'bottom left panel' })[key];
 const NEEDS_BRAND = { social: true, youtube: true, quote: true, quote45: true };
 
 function assetList() {
@@ -2066,7 +2091,9 @@ function assetMissing(a) {
   if (NEEDS_BRAND[a.fmt] && brandError) return 'Not ready \u2014 logo failed to load (reload the page)';
   if (a.card) {
     if (!a.card.text.trim()) return 'Needs quote text';
-    if (!slotData[cardSlot(a.card)].img) return 'Needs a photo in the ' + quoteSlotLabel(cardSlot(a.card));
+    if (!cardImg(a.card)) return a.card.sourceId === null
+      ? 'Needs a photo in the ' + (twoGuests() ? 'Guest ' + cardSpeaker(a.card) : 'right (guest)') + ' panel, or pick one for this card'
+      : 'Photo still loading';
     return null;
   }
   if (!panelsFilled()) return 'Needs all ' + (twoGuests() ? 'four' : 'three') + ' panel images';
@@ -2237,13 +2264,29 @@ async function exportAsset(a) {
 // Kept for the pipeline add-on and older muscle memory: exports the episode tile.
 function exportImage() { return exportAsset({ fmt: 'tile' }); }
 
-// The images in the panels, as files, so the art can be rebuilt from the export zip alone.
+// Images used by finished quote cards that aren't in any panel, with the cards that use them. They need
+// a credit and a place in the zip like the panel images.
+function extraCardSources() {
+  const inPanels = new Set(slotKeys().map(k => slotData[k].sourceId));
+  const extras = new Map();
+  quoteCards.forEach((card, i) => {
+    const entry = cardReady(card) ? cardSource(card) : null;
+    if (!entry || inPanels.has(entry.id)) return;
+    if (!extras.has(entry.id)) extras.set(entry.id, { entry, cards: [] });
+    extras.get(entry.id).cards.push(i + 1);
+  });
+  return [...extras.values()].map(({ entry, cards }) =>
+    ({ entry, label: 'Quote card' + (cards.length > 1 ? 's ' : ' ') + cards.join(', ') }));
+}
+
+// The images in the panels and on quote cards, as files, so the art can be rebuilt from the export zip alone.
 // Uploads keep their original bytes and name. Unsplash search results are saved under Unsplash's own
 // download naming (name-ID-unsplash.jpg) so that re-uploading them fills in the credit automatically.
 async function sourceImageFiles() {
   const files = [], failures = [], used = new Set(), seen = new Set();
-  for (const key of slotKeys()) {
-    const p = sourcePool.find(e => e.id === slotData[key].sourceId);
+  const ids = [...slotKeys().map(k => slotData[k].sourceId), ...extraCardSources().map(x => x.entry.id)];
+  for (const id of ids) {
+    const p = sourcePool.find(e => e.id === id);
     if (!p || seen.has(p.id)) continue;  // one image in two panels is saved once
     seen.add(p.id);
     let name = p.filename;
@@ -2330,14 +2373,10 @@ function poolCredit(pe) {
 
 function generateCreditsMarkdown() {
   const filename = filenameBase() + '.jpg';
-  const panels = [];
+  const panels = [], extras = [];
   const tableRows = [];
 
-  slotKeys().forEach(key => {
-    const s = slotData[key], label = slotLabel(key);
-    const p = sourcePool.find(e => e.id === s.sourceId);
-    if (!p) return;
-
+  const addRow = (p, key, label, position) => {
     let creditStr, sourceStr;
     if (p.source === 'unsplash') {
       creditStr = 'Photo by [' + p.photographer + '](' + (p.photographerUrl || p.url) + ') on [Unsplash](https://unsplash.com/' + UTM + ')';
@@ -2348,11 +2387,16 @@ function generateCreditsMarkdown() {
     }
     const urlStr = p.url || '';
 
-    panels.push({ key, label, code: s.code, creditStr });
-    tableRows.push('| ' + (p.filename || s.code) + ' | ' + label + ' panel | ' + p.photographer + ' | ' + (urlStr ? '[Source](' + urlStr + ')' : sourceStr) + ' |');
+    (key ? panels : extras).push({ key, label, code: p.code, creditStr });
+    tableRows.push('| ' + (p.filename || p.code) + ' | ' + position + ' | ' + p.photographer + ' | ' + (urlStr ? '[Source](' + urlStr + ')' : sourceStr) + ' |');
+  };
+  slotKeys().forEach(key => {
+    const p = sourcePool.find(e => e.id === slotData[key].sourceId);
+    if (p) addRow(p, key, slotLabel(key), slotLabel(key) + ' panel');
   });
+  extraCardSources().forEach(({ entry, label }) => addRow(entry, null, label, label));
 
-  if (panels.length === 0) return null;
+  if (tableRows.length === 0) return null;
 
   const clockwise = ['tl', 'right', 'rb', 'bl'].map(k => panels.find(p => p.key === k)).filter(Boolean);
   const captionParts = clockwise.map(p => poolCredit(sourcePool.find(e => e.id === slotData[p.key].sourceId)));
@@ -2366,19 +2410,20 @@ function generateCreditsMarkdown() {
   const count = twoGuests() ? 'four' : 'three';
   const cardCredit = (card, fallback) => card.attr.trim() || guestNameOf(cardSpeaker(card)) || fallback;
   const showEp = 'Wonder Cabinet' + (ep ? ' episode ' + ep : '');
-  const readyCards = quoteCards.filter(c => c.text.trim() && slotData[cardSlot(c)].img);
+  const readyCards = quoteCards.filter(cardReady);
   const cardFile = card => formatFilename('quote', card).replace(/\.jpg$/, '');
   // Inside a quotation set in “ ”, the quote's own double quotes become single ones.
   const nested = t => t.replace(/\u201C/g, '\u2018').replace(/\u201D/g, '\u2019');
   const opening = t => { const w = t.split(/\s+/); return w.slice(0, 8).join(' ') + (w.length > 8 ? '\u2026' : ''); };
-  const photoDesc = key => {
-    if (!GUEST_SLOTS.includes(key)) return 'the ' + quoteSlotLabel(key) + ' image';
+  const photoDesc = entry => {
+    const key = ['right', 'rb', 'tl', 'bl'].find(k => slotKeys().includes(k) && slotData[k].sourceId === entry.id);
+    if (!key) return '[describe ' + (entry.filename || entry.photographer || entry.code) + ']';
+    if (!GUEST_SLOTS.includes(key)) return 'the ' + slotLabel(key).toLowerCase() + ' panel image';
     if (!twoGuests()) return 'the guest photo';
     const n = GUEST_SLOTS.indexOf(key) + 1;
     return 'the photo of ' + (guestNameOf(n) || 'Guest ' + n);
   };
-  const panelDesc = card => photoDesc(cardSlot(card)) +
-    ' (' + poolCredit(sourcePool.find(e => e.id === slotData[cardSlot(card)].sourceId)) + ')';
+  const panelDesc = card => photoDesc(cardSource(card)) + ' (' + poolCredit(cardSource(card)) + ')';
 
   const quoteSection = readyCards.length ? [
     '## Quote Cards',
@@ -2387,7 +2432,7 @@ function generateCreditsMarkdown() {
       const text = nested(smartQuotes(card.text.trim()).replace(/\u00A0/g, ' '));
       return '- **' + cardFile(card) + '** (1:1 and 4:5) \u2014 \u201C' + opening(text) + '\u201D \u2014 ' +
         cardCredit(card, 'guest') + ' \u00B7 ' + QUOTE_LAYOUTS[card.layout] + ', ' + COLORWAYS[card.colorway].name +
-        ' \u00B7 CREDIT: ' + poolCredit(sourcePool.find(e => e.id === slotData[cardSlot(card)].sourceId));
+        ' \u00B7 CREDIT: ' + poolCredit(cardSource(card));
     }),
     ''
   ] : [];
@@ -2397,8 +2442,10 @@ function generateCreditsMarkdown() {
     '',
     '_Drafts built from the episode details. Check each against the image, and describe the photos, before publishing._',
     '',
+    ...(panels.length ? [
     '- **' + filenameBase() + '-social:** ' + showEp + (guest ? ' with ' + guest : '') + ': a ' + count + '-panel photo collage with a green label reading \u201CWonder Cabinet' + (ep ? ', Episode ' + ep : '') + (guest ? ', ' + guest : '') + '.\u201D',
-    '- **' + filenameBase() + '-youtube:** The Wonder Cabinet logo on green beside the ' + showEp + ' art' + (guest ? ' for ' + guest : '') + '.',
+    '- **' + filenameBase() + '-youtube:** The Wonder Cabinet logo on green beside the ' + showEp + ' art' + (guest ? ' for ' + guest : '') + '.'
+    ] : []),
     ...readyCards.map(card => {
       const text = nested(smartQuotes(card.text.trim()).replace(/\u00A0/g, ' '));
       return '- **' + cardFile(card) + '** (1:1 and 4:5): Quote card. \u201C' + text + '\u201D \u2014 ' + cardCredit(card, 'the guest') + ', ' + showEp + '. Set over ' +
@@ -2410,6 +2457,8 @@ function generateCreditsMarkdown() {
   return [
     '# Image Credits \u2014 ' + filename,
     '',
+    // Quote cards can be finished before any panel is filled.
+    ...(panels.length ? [
     '## Episode Art (' + filename + ')',
     '',
     '**feature_image_caption:**',
@@ -2418,10 +2467,11 @@ function generateCreditsMarkdown() {
     '**feature_image_alt:**  ',
     '_Edit the bracketed descriptions below:_',
     '`' + (twoGuests() ? 'Four' : 'Three') + '-panel collage with green border: ' + altParts.join(', ') + '`',
-    '',
+    ''
+    ] : []),
     '## Credits',
     '',
-    panels.map(p => '- **' + p.label + ' (' + p.code + '):** ' + p.creditStr).join('\n'),
+    [...panels, ...extras].map(p => '- **' + p.label + ' (' + p.code + '):** ' + p.creditStr).join('\n'),
     '',
     '## Source Images',
     '',
@@ -2477,17 +2527,51 @@ function copyCredits() {
 // ══════════════════════════════════════════════════
 function onEpisodeInput() { syncFilenameBase(); syncSpeakerOptions(); updateButtons(); }
 function onQuoteLayout() { activeCard.layout = document.getElementById('quoteLayout').value; renderQuoteCards(); updateButtons(); }
-function onQuoteSlot() { activeCard.slot = document.getElementById('quoteSlot').value; updateButtons(); }
 
-// The Guest 2 choices exist only at two guests, so both pickers are filled from here.
-function syncQuoteSlotOptions() {
-  const sel = document.getElementById('quoteSlot');
-  const options = twoGuests()
-    ? [['right', 'Guest 1 panel'], ['rb', 'Guest 2 panel']]
-    : [['right', 'Right panel (guest)']];
-  options.push(['tl', 'Top left panel'], ['bl', 'Bottom left panel']);
-  sel.replaceChildren(...options.map(([value, label]) => new Option(label, value)));
-  sel.value = cardSlot(activeCard);
+// null goes back to following the speaker's panel.
+function pickCardPhoto(id) {
+  const card = activeCard;
+  card.sourceId = id;
+  const done = () => { renderPhotoPicker(); updateCredits(); updateButtons(); };
+  done();
+  const entry = sourcePool.find(e => e.id === id);
+  if (entry && !entry.img) entry.ready.then(done).catch(err => {
+    if (card.sourceId === id) card.sourceId = null;
+    done();
+    notice(err.message);
+  });
+}
+
+function renderPhotoPicker() {
+  const wrap = document.getElementById('photoChoices');
+  const choice = (id, label) => {
+    const b = document.createElement('button');
+    const on = activeCard.sourceId === id;
+    b.className = 'photo-choice' + (on ? ' active' : '');
+    b.title = label;
+    b.setAttribute('aria-label', label);
+    b.setAttribute('aria-pressed', on);
+    b.onclick = () => pickCardPhoto(id);
+    return b;
+  };
+  const panel = twoGuests() ? 'Guest ' + cardSpeaker(activeCard) + ' panel' : 'Guest panel';
+  const auto = choice(null, 'Auto: follow the ' + panel);
+  auto.textContent = 'Auto';
+  const scroll = wrap.scrollTop;
+  wrap.replaceChildren(auto, ...sourcePool.map(e => {
+    const b = choice(e.id, e.code + ': ' + (e.filename || 'photo by ' + e.photographer));
+    const img = document.createElement('img');
+    img.crossOrigin = 'anonymous';
+    img.alt = '';
+    img.src = e.thumbUrl;
+    b.appendChild(img);
+    return b;
+  }));
+  wrap.scrollTop = scroll;
+  const src = cardSource(activeCard);
+  document.getElementById('photoName').textContent =
+    (activeCard.sourceId === null ? 'Auto: ' + panel + (src ? ', ' : ' (empty)') : '') +
+    (src ? src.code + ' \u00B7 ' + poolCredit(src) : '');
 }
 // Relabels in place, so typing a guest's name never rebuilds the quote list.
 function syncSpeakerOptions() {
@@ -2559,6 +2643,7 @@ function renderQuoteList() {
     ta.onchange = () => {
       const clean = smartQuotes(ta.value.trim()).replace(/\u00A0/g, ' ');
       if (clean !== ta.value) { ta.value = clean; card.text = clean; updateButtons(); }
+      updateCredits();  // a card that just became ready can add a photo to the credits
     };
     const attr = document.createElement('input');
     attr.type = 'text';
@@ -2574,7 +2659,7 @@ function renderQuoteList() {
       sel.setAttribute('aria-label', 'Speaker for quote ' + (i + 1));
       sel.append(new Option('', 1), new Option('', 2));
       sel.value = card.speaker;
-      sel.onchange = () => { card.speaker = Number(sel.value); updateButtons(); };
+      sel.onchange = () => { card.speaker = Number(sel.value); updateCredits(); updateButtons(); };
       speaker.append('Speaker', sel);
       row.appendChild(speaker);
     }
@@ -2597,10 +2682,10 @@ function drawQuoteThumbs() {
 function selectQuoteCard(card) {
   activeCard = card;
   document.getElementById('quoteLayout').value = card.layout;
-  document.getElementById('quoteSlot').value = cardSlot(card);
   if (isQuoteFormat(activeFormat)) syncZoomSlider(card.zoom);
   renderSwatches();
   renderQuoteCards();
+  updateCredits();
   updateButtons();
 }
 
@@ -2788,7 +2873,6 @@ window.addEventListener('resize', () => {
 // ══════════════════════════════════════════════════
 window.addEventListener('load', () => {
   setActiveSlot('tl');
-  syncQuoteSlotOptions();
   renderSwatches();
   renderQuoteCards();
   setFormat('tile');
