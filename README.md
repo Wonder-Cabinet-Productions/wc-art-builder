@@ -2,7 +2,7 @@
 
 A browser-based tool for producers to compose **Wonder Cabinet** podcast episode art.
 
-Three panels on a green-bordered canvas: a guest portrait on the right, two thematic images on the left. Drag-and-drop or Unsplash search to populate; drag within a panel to reposition; export the 3000×3000 composite + a `credits.md` file as downloads. From the same images it also makes a Social Sharing Graphic, a 16:9 YouTube thumbnail, and quote cards at 1:1 and 4:5 (see [Output formats](#output-formats)).
+Three panels on a green-bordered canvas: a guest portrait on the right, two thematic images on the left. For an episode with two guests, set **Guests** to 2 under the tile preview and the right column splits into two guest squares. Drag-and-drop or Unsplash search to populate; drag within a panel to reposition; export the 3000×3000 composite + a `credits.md` file as downloads. From the same images it also makes a Social Sharing Graphic, a 16:9 YouTube thumbnail, and quote cards at 1:1 and 4:5 (see [Output formats](#output-formats)).
 
 Original design by [Art + Sons](https://artandsons.com/).
 
@@ -12,7 +12,7 @@ This is the public, producer-facing build of the Wonder Cabinet episode-art comp
 
 The one server-side piece is a small Cloudflare Pages Function that proxies Unsplash search so the API key stays off the client. The hosted deployment also sits behind Cloudflare Access, so it does require a sign-in — see [Access control](#access-control).
 
-Note that nothing persists: the source pool, the three panels, and Saved Combinations all live in memory, so reloading the page discards them. Export before you refresh.
+Note that nothing persists: the source pool, the panels, and Saved Combinations all live in memory, so reloading the page discards them. Export before you refresh.
 
 ## Relationship to `podcast-publishing-suite`
 
@@ -128,7 +128,7 @@ them puts API access at risk.
 
 Everything the episode can produce is listed in **Export Preview** at the bottom of the page, each with
 its own Export button. **Export all ready** downloads one zip containing every ready asset,
-`credits.md`, and a `source-images/` folder holding the images in the three panels, so the art can be
+`credits.md`, and a `source-images/` folder holding the images in the panels, so the art can be
 rebuilt later (to add a quote card, say) from the zip alone. Uploaded images keep their original file and
 name. Unsplash search results are saved as `photographer-name-ID-unsplash.jpg`, Unsplash's own download
 naming, so dropping them back into the tool fills in the credit. The zip uses JSZip 3.10.1 from cdnjs,
@@ -145,7 +145,7 @@ source images.
 | Credits | — | `<base>-credits.md` |
 
 The filename base defaults to `wondercabinet-<guest-slug>` and follows the Guest field until you edit it
-by hand. `credits.md` gets a credit line for each quote card and a draft alt-text line for each asset.
+by hand. At two guests it's `wondercabinet-<surname1>-<surname2>`, using the last word of each name. `credits.md` gets a credit line for each quote card and a draft alt-text line for each asset.
 
 Text in the art uses Jost (standing in for Futura) and EB Garamond (for Adobe Garamond) from Google
 Fonts. Logo files live in `public/brand/` (see its README for their source).
@@ -164,7 +164,8 @@ together.
 | Black padding around each image | 30px, `#000000` |
 | Green gutter between panels | 26px |
 | Image area (each panel) | 1402px wide |
-| Right panel height | 2890px (full canvas height minus borders) |
+| Right panel height, 1 guest | 2890px (full canvas height minus borders) |
+| Guest panel height, 2 guests | 1402px (square) each, level with the left panels, 26px green gutter between |
 | Left panel height | 1402px (square) |
 
 ### Social Sharing Graphic (`PLATE`, `LOCKUP`)
@@ -178,7 +179,9 @@ The tile with a solid `#10a544` plate in the top-left or bottom-left square (nev
 | Stacked logo | 720px wordmark width; cabinet 0.637 × that tall, 0.058 gap, wordmark 0.278 |
 | Text | Black on green (6.5:1): "EPISODE N" in Jost 600, guest name in Jost 700, 1–3 balanced lines |
 
-The logo shrinks only if a long guest name would overflow the plate.
+Two guests get a line (or more) each with no separator, at one shared size.
+
+The logo shrinks only if long guest names would overflow the plate.
 
 ### 16:9 YouTube thumbnail (`YT`)
 
@@ -206,7 +209,7 @@ Laid out on a 1080px-wide base and scaled to the output (×2.78 for the 3000px 1
 
 - **Quote:** balanced line breaks, a hanging “ in the margin, and typographic quotes, apostrophes and
   dashes. The quote and attribution are centred as one block below the logo.
-- **Attribution:** a 56×4 rule, then the credit line (or the guest name), then "WONDER CABINET · EP. N"
+- **Attribution:** a 56×4 rule, then the credit line (or the guest's name; at two guests, the name of the card's **Speaker**), then "WONDER CABINET · EP. N"
   at 0.78 of that size.
 - **Full wash:** the photo is blurred at 2.5% of the output width under a colorway wash (opacity 0.45 at
   the top → 0.86 → 0.95 at the bottom).

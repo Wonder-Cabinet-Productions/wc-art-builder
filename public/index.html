@@ -45,6 +45,8 @@
   .slot#slot-tl { grid-column: 1; grid-row: 1; }
   .slot#slot-bl { grid-column: 1; grid-row: 2; }
   .slot#slot-right { grid-column: 2; grid-row: 1 / 3; }
+  .slot#slot-rb { grid-column: 2; grid-row: 2; }
+  .preview-frame.two-guests .slot#slot-right { grid-row: 1; }
   .slot .slot-label { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; color: #999; font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.05em; pointer-events: none; }
   .slot.has-image .slot-label { display: none; }
   .slot.active-target { outline: 2px solid #fff; outline-offset: -2px; z-index: 1; }
@@ -57,6 +59,10 @@
   .slot-btn { flex: 1; padding: 0.4rem 0.2rem; border: 2px solid #444; border-radius: 6px; background: #222; color: #ccc; cursor: pointer; font-size: 0.75rem; text-align: center; transition: border-color 0.15s, color 0.15s; }
   .slot-btn:hover { border-color: #888; }
   .slot-btn.active { border-color: #10a544; color: #10a544; }
+  .guest-count { margin-top: 0.6rem; width: 400px; display: flex; align-items: center; gap: 0.4rem; font-size: 0.75rem; color: #b0b0b0; }
+  .guest-count .guest-btn { flex: 0 0 2.5rem; }
+  /* Controls that only exist at two guests. */
+  body:not(.two-guests) .two-guests-only { display: none; }
 
   /* ── Panel: generic ─────────────────────────── */
   .panel { margin-top: 0.75rem; background: #222; border-radius: 8px; padding: 0.75rem; width: 400px; }
@@ -96,11 +102,13 @@
   .saved-row { display: flex; gap: 0.5rem; flex-wrap: wrap; margin-bottom: 0.4rem; }
   .saved-mini { width: 72px; cursor: pointer; position: relative; }
   .saved-mini:hover { transform: scale(1.05); }
-  .saved-mini .mini-grid { width: 72px; height: 72px; background: #10a544; display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr; gap: 1px; padding: 1px; border-radius: 3px; }
+  .saved-mini .mini-grid { width: 72px; height: 72px; background: #10a544; display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: repeat(2, minmax(0, 1fr)); gap: 1px; padding: 1px; border-radius: 3px; }
   .saved-mini .mini-grid img, .saved-mini .mini-grid span { width: 100%; height: 100%; object-fit: cover; background: #000; display: block; }
   .saved-mini .mini-grid .tl { grid-column: 1; grid-row: 1; }
   .saved-mini .mini-grid .bl { grid-column: 1; grid-row: 2; }
   .saved-mini .mini-grid .rt { grid-column: 2; grid-row: 1 / 3; }
+  .saved-mini .mini-grid.two-guests .rt { grid-row: 1; }
+  .saved-mini .mini-grid .rb { grid-column: 2; grid-row: 2; }
   .saved-mini .mini-label { font-size: 0.75rem; color: #a0a0a0; text-align: center; margin-top: 0.15rem; }
   .mini-x { position: absolute; top: -6px; right: -6px; width: 18px; height: 18px; background: #c44; color: #fff; border: none; border-radius: 50%; font-size: 0.75rem; cursor: pointer; display: none; line-height: 18px; text-align: center; padding: 0; }
   .saved-mini:hover .mini-x { display: block; }
@@ -118,7 +126,7 @@
   .episode-fields { display: flex; gap: 1rem; max-width: 760px; margin-bottom: 1.5rem; }
   .episode-fields label { display: flex; flex-direction: column; gap: 0.3rem; font-size: 0.75rem; color: #b0b0b0; }
   .episode-fields label:first-child { flex: 0 0 8rem; }
-  .episode-fields label:last-child { flex: 1; }
+  .episode-fields label:not(:first-child) { flex: 1; min-width: 0; }
   .episode-fields input { background: #222; border: 1px solid #444; color: #e8e8e8; padding: 0.45rem 0.6rem; border-radius: 6px; font-size: 0.85rem; }
   .quotes-dek { color: #b8b8b8; font-size: 0.8rem; line-height: 1.6; max-width: 62ch; margin-bottom: 0.75rem; }
   .bulk-quotes { width: 100%; max-width: 760px; min-height: 9rem; background: #222; border: 1px solid #444; color: #e8e8e8; padding: 0.6rem 0.75rem; border-radius: 6px; font-size: 0.85rem; line-height: 1.5; resize: vertical; display: block; margin-bottom: 0.5rem; }
@@ -130,6 +138,8 @@
   .quote-row.active .quote-row-head span:first-child { color: #10a544; }
   .quote-row-head .spacer { flex: 1; }
   .quote-row textarea { width: 100%; min-height: 4.5em; background: #222; border: 1px solid #444; color: #e8e8e8; padding: 0.45rem 0.55rem; border-radius: 4px; font-size: 0.85rem; line-height: 1.5; resize: vertical; display: block; }
+  .quote-speaker { display: flex; align-items: center; gap: 0.5rem; margin-top: 0.35rem; font-size: 0.75rem; color: #b0b0b0; }
+  .quote-speaker select { flex: 1; background: #222; border: 1px solid #444; color: #e8e8e8; padding: 0.35rem 0.4rem; border-radius: 4px; font-size: 0.8rem; }
   .quote-row input { width: 100%; margin-top: 0.35rem; background: #222; border: 1px solid #444; color: #e8e8e8; padding: 0.35rem 0.55rem; border-radius: 4px; font-size: 0.8rem; }
 
   /* ── Unsplash search ────────────────────────── */
@@ -225,7 +235,7 @@
   <img src="wc-logo.png" alt="Wonder Cabinet">
   <div class="header-text">
     <h1>Episode Art Builder</h1>
-    <p class="dek">Original design by <a href="https://artandsons.com/" target="_blank" rel="noopener">Art + Sons</a>. This tool generates art for new Wonder Cabinet episodes — the guest image goes on the right in the larger pane, and the left two images should tie into the conversation in interesting ways. From the same three images it also makes the Social Sharing Graphic, a 16:9 YouTube thumbnail, and quote cards for each pull quote.</p>
+    <p class="dek">Original design by <a href="https://artandsons.com/" target="_blank" rel="noopener">Art + Sons</a>. This tool generates art for new Wonder Cabinet episodes — the guest image goes on the right in the larger pane (two guests share it, one above the other), and the left two images should tie into the conversation in interesting ways. From the same images it also makes the Social Sharing Graphic, a 16:9 YouTube thumbnail, and quote cards for each pull quote.</p>
   </div>
 </div>
 
@@ -244,17 +254,25 @@
     <div class="preview-stage">
       <div class="preview-frame" id="preview">
         <div class="slot active-target" id="slot-tl" onclick="setActiveSlot('tl')"><span class="slot-label">Top Left</span></div>
-        <div class="slot" id="slot-right" onclick="setActiveSlot('right')"><span class="slot-label">Right (portrait)</span></div>
+        <div class="slot" id="slot-right" onclick="setActiveSlot('right')"><span class="slot-label" id="slotLabelRight">Right (portrait)</span></div>
+        <div class="slot two-guests-only" id="slot-rb" onclick="setActiveSlot('rb')"><span class="slot-label">Guest 2</span></div>
         <div class="slot" id="slot-bl" onclick="setActiveSlot('bl')"><span class="slot-label">Bottom Left</span></div>
       </div>
       <canvas id="tagOverlay"></canvas>
       <canvas id="formatCanvas"></canvas>
     </div>
 
+    <div class="guest-count" id="guestCountRow" role="group" aria-label="Number of guests">
+      <span>Guests</span>
+      <button class="slot-btn guest-btn active" id="guests-1" aria-pressed="true" aria-label="1 guest" onclick="setGuestCount(1)">1</button>
+      <button class="slot-btn guest-btn" id="guests-2" aria-pressed="false" aria-label="2 guests" onclick="setGuestCount(2)">2</button>
+    </div>
+
     <div class="slot-controls" id="slotControls">
       <button class="slot-btn active" id="btn-tl" onclick="setActiveSlot('tl')">Top Left</button>
       <button class="slot-btn" id="btn-bl" onclick="setActiveSlot('bl')">Bottom Left</button>
       <button class="slot-btn" id="btn-right" onclick="setActiveSlot('right')">Right</button>
+      <button class="slot-btn two-guests-only" id="btn-rb" onclick="setActiveSlot('rb')">Guest 2</button>
     </div>
 
     <div class="panel" id="panelQuote" style="display:none">
@@ -268,11 +286,7 @@
         </select>
       </div>
       <div class="control-row"><label for="quoteSlot">Photo</label>
-        <select id="quoteSlot" onchange="onQuoteSlot()">
-          <option value="right">Right panel (guest)</option>
-          <option value="tl">Top left panel</option>
-          <option value="bl">Bottom left panel</option>
-        </select>
+        <select id="quoteSlot" onchange="onQuoteSlot()"></select>
       </div>
       <div class="control-row"><label>Colorway</label><div class="swatches" id="swatches"></div></div>
       <p class="contrast-note" id="quoteContrast"></p>
@@ -320,7 +334,8 @@
       <h2 class="inputs-head">Episode</h2>
       <div class="episode-fields">
         <label>Episode #<input type="text" id="epNum" placeholder="e.g. 28" oninput="onEpisodeInput()"></label>
-        <label>Guest<input type="text" id="guestName" placeholder="e.g. Hannah Fries" oninput="onEpisodeInput()"></label>
+        <label><span id="guestLabel">Guest</span><input type="text" id="guestName" placeholder="e.g. Hannah Fries" oninput="onEpisodeInput()"></label>
+        <label class="two-guests-only">Guest 2<input type="text" id="guestName2" placeholder="e.g. Heather Swan" oninput="onEpisodeInput()"></label>
       </div>
       <h2 class="inputs-head">Quotes</h2>
       <p class="quotes-dek">Paste one or more pull quotes, separated by a blank line, and each becomes a quote card. Quotes read best at 50 words or fewer. Longer quotes are set smaller, especially on the Photo right layout, so give them Full wash. Quote marks around a quote are removed, and apostrophes, quote marks and dashes are set typographically. Edit any card's wording below.</p>
@@ -500,8 +515,21 @@ let activeSlot = 'tl';
 const slotData = {
   tl:    { img: null, code: null, credit: null, url: null, panX: 0.5, panY: 0.5, zoom: 1.0, targetW: IMG_W, targetH: LEFT_H, sourceId: null },
   bl:    { img: null, code: null, credit: null, url: null, panX: 0.5, panY: 0.5, zoom: 1.0, targetW: IMG_W, targetH: LEFT_H, sourceId: null },
-  right: { img: null, code: null, credit: null, url: null, panX: 0.5, panY: 0.0, zoom: 1.0, targetW: IMG_W, targetH: RIGHT_H, sourceId: null }
+  right: { img: null, code: null, credit: null, url: null, panX: 0.5, panY: 0.0, zoom: 1.0, targetW: IMG_W, targetH: RIGHT_H, sourceId: null },
+  // Second guest. Kept but hidden, and out of every export, while guestCount is 1.
+  rb:    { img: null, code: null, credit: null, url: null, panX: 0.5, panY: 0.0, zoom: 1.0, targetW: IMG_W, targetH: LEFT_H, sourceId: null }
 };
+const ALL_SLOTS = ['tl', 'bl', 'right', 'rb'];  // also the auto-advance order
+const GUEST_SLOTS = ['right', 'rb'];            // framed from the top, so faces aren't cropped
+
+// 1 = guest portrait fills the right column; 2 = the 2×2 tile, one guest square above the other.
+let guestCount = 1;
+const twoGuests = () => guestCount === 2;
+// The panels in use. Anything that renders, exports or credits goes through this, never ALL_SLOTS.
+const slotKeys = () => twoGuests() ? ALL_SLOTS : ALL_SLOTS.filter(k => k !== 'rb');
+const panelsFilled = () => slotKeys().every(k => !!slotData[k].img);
+const slotLabel = key => ({ tl: 'Top left', bl: 'Bottom left', right: twoGuests() ? 'Guest 1' : 'Right', rb: 'Guest 2' })[key];
+const defaultPanY = key => GUEST_SLOTS.includes(key) ? 0.0 : 0.5;
 const savedCombos = [];
 const sourcePool = []; // { id, img, thumbUrl, fullUrl, code, credit, url, source, ready }
 let nextSourceId = 1;
@@ -516,12 +544,17 @@ const socialState = { slot: 'tl' };
 let nextCardId = 1;
 function newQuoteCard(from, text = '') {
   const look = from
-    ? { slot: from.slot, panX: from.panX, panY: from.panY, zoom: from.zoom, colorway: from.colorway, layout: from.layout }
-    : { slot: 'right', panX: 0.5, panY: 0.25, zoom: 1.0, colorway: 'night', layout: 'wash' };
+    ? { slot: cardSlot(from), speaker: cardSpeaker(from), panX: from.panX, panY: from.panY, zoom: from.zoom, colorway: from.colorway, layout: from.layout }
+    : { slot: 'right', speaker: 1, panX: 0.5, panY: 0.25, zoom: 1.0, colorway: 'night', layout: 'wash' };
   return { id: nextCardId++, text, attr: '', ...look };
 }
 const quoteCards = [newQuoteCard()];
 let activeCard = quoteCards[0];
+
+// A card keeps its own speaker and photo panel, but Guest 2 reads as Guest 1 while hidden, so
+// switching back to two guests restores the card as it was.
+function cardSpeaker(card) { return twoGuests() ? card.speaker : 1; }
+function cardSlot(card) { return !twoGuests() && card.slot === 'rb' ? 'right' : card.slot; }
 
 // Filename base follows the Guest field until the producer edits it by hand (clearing it resumes following).
 let exportNameEdited = false;
@@ -533,6 +566,8 @@ const val = id => document.getElementById(id).value.trim();
 const imgReady = img => !!(img && img.naturalWidth > 0);
 const isQuoteFormat = fmt => fmt === 'quote' || fmt === 'quote45';
 const slugify = s => s.normalize('NFD').replace(/[\u0300-\u036F]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
+const guestNameOf = n => val(n === 2 ? 'guestName2' : 'guestName');
+const guestNames = () => (twoGuests() ? [1, 2] : [1]).map(guestNameOf).filter(Boolean);
 const episodeNumber = () => val('epNum').replace(/^#/, '');
 
 function notice(msg) {
@@ -784,7 +819,7 @@ function addUnsplashToPool(photo) {
 
 // Point any slot showing this source at its (now full-size) image.
 function upgradeSlots(entry) {
-  ['tl', 'bl', 'right'].forEach(k => {
+  ALL_SLOTS.forEach(k => {
     if (slotData[k].sourceId === entry.id) { slotData[k].img = entry.img; renderSlot(k); }
   });
   updateButtons();
@@ -1111,7 +1146,7 @@ function renderPool() {
 function removeFromPool(id) {
   const idx = sourcePool.findIndex(s => s.id === id);
   if (idx !== -1) sourcePool.splice(idx, 1);
-  ['tl', 'bl', 'right'].forEach(k => {
+  ALL_SLOTS.forEach(k => {
     if (slotData[k].sourceId === id) clearSlot(k);
   });
   renderPool();
@@ -1120,7 +1155,7 @@ function removeFromPool(id) {
 function clearSlot(k) {
   const sd = slotData[k];
   sd.img = null; sd.code = null; sd.credit = null; sd.url = null; sd.sourceId = null;
-  sd.panX = 0.5; sd.panY = (k === 'right') ? 0.0 : 0.5; sd.zoom = 1.0;
+  sd.panX = 0.5; sd.panY = defaultPanY(k); sd.zoom = 1.0;
   const slotEl = document.getElementById('slot-' + k);
   slotEl.classList.remove('has-image');
   const cvs = slotEl.querySelector('canvas');
@@ -1134,11 +1169,35 @@ function clearSlot(k) {
 // ══════════════════════════════════════════════════
 function setActiveSlot(slot) {
   activeSlot = slot;
-  document.querySelectorAll('.slot-btn').forEach(b => b.classList.remove('active'));
+  document.querySelectorAll('#slotControls .slot-btn').forEach(b => b.classList.remove('active'));
   document.getElementById('btn-' + slot).classList.add('active');
   document.querySelectorAll('.slot').forEach(s => s.classList.remove('active-target'));
   document.getElementById('slot-' + slot).classList.add('active-target');
   if (!isQuoteFormat(activeFormat)) syncZoomSlider(slotData[slot].zoom);
+}
+
+// Switches between the one- and two-guest layouts. Guest 2's photo, name and framing survive a switch
+// to 1 and back.
+function setGuestCount(n) {
+  guestCount = n === 2 ? 2 : 1;
+  const two = twoGuests();
+  document.body.classList.toggle('two-guests', two);
+  document.getElementById('preview').classList.toggle('two-guests', two);
+  [1, 2].forEach(c => {
+    const b = document.getElementById('guests-' + c);
+    b.classList.toggle('active', c === guestCount);
+    b.setAttribute('aria-pressed', c === guestCount);
+  });
+  document.getElementById('slotLabelRight').textContent = two ? 'Guest 1' : 'Right (portrait)';
+  document.getElementById('btn-right').textContent = two ? 'Guest 1' : 'Right';
+  document.getElementById('guestLabel').textContent = two ? 'Guest 1' : 'Guest';
+  if (!two && activeSlot === 'rb') setActiveSlot('right');
+  slotKeys().forEach(renderSlot);
+  syncFilenameBase();
+  syncQuoteSlotOptions();
+  renderQuoteCards();
+  updateCredits();
+  updateButtons();
 }
 
 function syncZoomSlider(zoom) {
@@ -1161,16 +1220,15 @@ function placeFromPool(id) {
     sd.url = entry.url;
     sd.sourceId = entry.id;
     sd.panX = 0.5;
-    sd.panY = (slot === 'right') ? 0.0 : 0.5;
+    sd.panY = defaultPanY(slot);
     sd.zoom = 1.0;
     if (!isQuoteFormat(activeFormat)) syncZoomSlider(1);
     renderSlot(slot);
     updateCredits();
     updateButtons();
-    // Auto-advance
-    if (slot === 'tl' && !slotData.bl.img) setActiveSlot('bl');
-    else if (slot === 'bl' && !slotData.right.img) setActiveSlot('right');
-    else if (slot === 'right' && !slotData.tl.img) setActiveSlot('tl');
+    // Auto-advance, forward only: wrapping back to Top Left took zoom focus off the slot just filled.
+    const next = slotKeys()[slotKeys().indexOf(slot) + 1];
+    if (next && !slotData[next].img) setActiveSlot(next);
   }).catch(err => notice(err.message));
 }
 
@@ -1257,7 +1315,7 @@ function resetPosition() {
     return;
   }
   const sd = slotData[activeSlot];
-  sd.panX = 0.5; sd.panY = (activeSlot === 'right') ? 0.0 : 0.5; sd.zoom = 1.0;
+  sd.panX = 0.5; sd.panY = defaultPanY(activeSlot); sd.zoom = 1.0;
   syncZoomSlider(1);
   renderSlot(activeSlot);
 }
@@ -1267,8 +1325,8 @@ function resetPosition() {
 // ══════════════════════════════════════════════════
 function updateCredits() {
   const lines = [];
-  [['tl', 'Top left'], ['bl', 'Bottom left'], ['right', 'Right']].forEach(([key, label]) => {
-    const s = slotData[key];
+  slotKeys().forEach(key => {
+    const s = slotData[key], label = slotLabel(key);
     if (!s.img) return;
     const poolEntry = sourcePool.find(p => p.id === s.sourceId);
     const el = document.createElement('span');
@@ -1318,13 +1376,12 @@ function updateCredits() {
 
 // Refreshes every control that depends on what's filled in, then redraws the previews.
 function updateButtons() {
-  const allFilled = !!(slotData.tl.img && slotData.bl.img && slotData.right.img);
   const ready = assetList().filter(assetReady).length;
   const allBtn = document.getElementById('exportAllBtn');
   allBtn.disabled = ready === 0;
   allBtn.textContent = 'Export all ready (' + ready + ')';
   document.getElementById('exportCreditsBtn').disabled = !generateCreditsMarkdown();
-  document.getElementById('saveBtn').disabled = !allFilled;
+  document.getElementById('saveBtn').disabled = !panelsFilled();
   updateCreditsPreview();
   schedulePreview();
   scheduleExportPane();
@@ -1627,11 +1684,13 @@ function renderFormat(fmt, ctx, W, H, card) {
 function renderTile(ctx) {
   ctx.fillStyle = GREEN;
   ctx.fillRect(0, 0, CANVAS_SIZE, CANVAS_SIZE);
+  // At two guests the right column splits into two squares level with the left ones.
   [
     { key: 'tl', x: TL_X, y: TL_Y, w: IMG_W, h: LEFT_H },
     { key: 'bl', x: BL_X, y: BL_Y, w: IMG_W, h: LEFT_H },
-    { key: 'right', x: RT_X, y: RT_Y, w: IMG_W, h: RIGHT_H }
-  ].forEach(p => {
+    { key: 'right', x: RT_X, y: RT_Y, w: IMG_W, h: twoGuests() ? LEFT_H : RIGHT_H },
+    { key: 'rb', x: RT_X, y: BL_Y, w: IMG_W, h: LEFT_H }
+  ].filter(p => slotKeys().includes(p.key)).forEach(p => {
     const sd = slotData[p.key];
     ctx.fillStyle = BLACK;
     ctx.fillRect(p.x, p.y, p.w + 2*PAD, p.h + 2*PAD);
@@ -1655,9 +1714,12 @@ function drawSocialPlate(ctx) {
   ctx.fillStyle = GREEN;
   ctx.fillRect(x0, y0, PLATE.size, PLATE.size);
 
-  const ep = episodeNumber(), guest = val('guestName');
+  const ep = episodeNumber();
   const epText = 'EPISODE ' + (ep || '#');
-  const guestText = (guest || 'Guest name').toUpperCase();
+  const guests = (twoGuests() ? [1, 2] : [1]).map(n => {
+    const name = guestNameOf(n);
+    return { named: !!name, text: (name || (twoGuests() ? 'Guest ' + n + ' name' : 'Guest name')).toUpperCase() };
+  });
 
   // Lay out at the full logo size; if a long name forces extra lines and the stack overflows the
   // plate, shrink the whole lockup proportionally until it fits.
@@ -1665,7 +1727,10 @@ function drawSocialPlate(ctx) {
   for (;;) {
     const lh = lockupHeight(w), gap1 = 0.1 * w, epSize = 0.095 * w, gap2 = 0.045 * w, start = 0.165 * w;
     setTracking(ctx, 8);
-    const { size: gSize, lines } = fitName(ctx, guestText, inner, start);
+    // Two names share the smaller of their two sizes, so neither reads as the lead guest.
+    const fits = guests.map(g => fitName(ctx, g.text, inner, start));
+    const gSize = Math.min(...fits.map(f => f.size));
+    const lines = fits.flatMap((f, i) => f.lines.map(text => ({ text, named: guests[i].named })));
     const total = lh + gap1 + epSize + gap2 + lines.length * gSize * 1.08;
     layout = { lh, gap1, epSize, gap2, gSize, lines, total };
     if (total <= inner || w < 300) break;
@@ -1681,8 +1746,10 @@ function drawSocialPlate(ctx) {
   ctx.fillText(epText, cx, ty);
   ty += layout.epSize + layout.gap2;
   ctx.font = jost(700)(layout.gSize); setTracking(ctx, 8);
-  ctx.globalAlpha = guest ? 1 : 0.45;
-  layout.lines.forEach((l, i) => ctx.fillText(l, cx, ty + i * layout.gSize * 1.08));
+  layout.lines.forEach((l, i) => {
+    ctx.globalAlpha = l.named ? 1 : 0.45;
+    ctx.fillText(l.text, cx, ty + i * layout.gSize * 1.08);
+  });
   ctx.restore();
 }
 
@@ -1714,10 +1781,10 @@ function quoteBaseH(fmt) { return fmt === 'quote45' ? 1350 : 1080; }
 
 // Attribution: the credit line (or the guest name), then the show and episode on a second line.
 function attributionText(card) {
-  const ep = episodeNumber();
+  const ep = episodeNumber(), name = card.attr.trim() || guestNameOf(cardSpeaker(card));
   return {
-    name: (card.attr.trim() || val('guestName') || 'Guest name').toUpperCase(),
-    named: !!(card.attr.trim() || val('guestName')),
+    name: (name || 'Guest name').toUpperCase(),
+    named: !!name,
     tag: 'WONDER CABINET' + (ep ? ' \u00B7 EP. ' + ep : '')
   };
 }
@@ -1766,7 +1833,7 @@ function layoutQuote(card, fmt) {
 // ctx is already scaled to base units; W/H are the output size in device pixels.
 function drawQuoteBackdrop(ctx, W, H, card, L, tune) {
   const cw = COLORWAYS[card.colorway], g = L.g, k = W / 1080;
-  const sd = slotData[card.slot];
+  const sd = slotData[cardSlot(card)];
   const src = { img: sd.img, panX: card.panX, panY: card.panY, zoom: card.zoom };
   ctx.fillStyle = cw.field;
   ctx.fillRect(0, 0, L.BW, L.BH);
@@ -1820,7 +1887,7 @@ function drawQuoteBackdrop(ctx, W, H, card, L, tune) {
 // and adds a logo veil until the targets in CONTRAST are met. Cached per card look.
 const TUNE_SCALE = 0.25;
 function quoteTuning(card, fmt) {
-  const sd = slotData[card.slot];
+  const sd = slotData[cardSlot(card)];
   const a = attributionText(card);
   const key = [fmt, card.layout, card.colorway, card.text, a.name, a.tag, imgId(sd.img), card.panX, card.panY, card.zoom, fontsOk, FADE_VARIANT].join('|');
   if (tuneCache.has(key)) return tuneCache.get(key);
@@ -1867,7 +1934,7 @@ function quoteTuning(card, fmt) {
 
 // Which parts of a card fall short of the contrast targets (empty when it passes).
 function contrastShortfalls(card, fmt) {
-  if (!slotData[card.slot].img) return [];
+  if (!slotData[cardSlot(card)].img) return [];
   const m = quoteTuning(card, fmt).contrast, out = [];
   if (m.text < CONTRAST.text) out.push('text');
   if (m.mark < CONTRAST.mark) out.push('quote mark');
@@ -1925,6 +1992,7 @@ function setFormat(fmt) {
   const canvasFmt = isQuoteFormat(fmt) || fmt === 'youtube';
   document.getElementById('preview').style.display = canvasFmt ? 'none' : 'grid';
   document.getElementById('tagOverlay').style.display = canvasFmt ? 'none' : 'block';
+  document.getElementById('guestCountRow').style.display = canvasFmt ? 'none' : 'flex';
   document.getElementById('slotControls').style.display = canvasFmt ? 'none' : 'flex';
   document.getElementById('formatCanvas').style.display = canvasFmt ? 'block' : 'none';
   document.getElementById('panelSocial').style.display = fmt === 'social' ? 'block' : 'none';
@@ -1936,6 +2004,8 @@ function setFormat(fmt) {
     : 'Drag inside the frame to reposition.';
   syncZoomSlider(quote ? activeCard.zoom : slotData[activeSlot].zoom);
   if (fmt === 'social' || quote) switchTab('quotes');
+  // A panel drawn while its frame was hidden has no size to draw at, so redraw on the way back.
+  if (!canvasFmt) slotKeys().forEach(renderSlot);
   updateButtons();
 }
 
@@ -1971,7 +2041,7 @@ function renderPreview() {
 
 function updateQuoteContrastNote() {
   const el = document.getElementById('quoteContrast');
-  if (!slotData[activeCard.slot].img) { el.textContent = ''; el.classList.remove('warn'); return; }
+  if (!slotData[cardSlot(activeCard)].img) { el.textContent = ''; el.classList.remove('warn'); return; }
   const short = contrastShortfalls(activeCard, activeFormat);
   el.classList.toggle('warn', short.length > 0);
   el.textContent = short.length
@@ -1982,7 +2052,7 @@ function updateQuoteContrastNote() {
 // ══════════════════════════════════════════════════
 // EXPORT PREVIEW — every asset the episode can produce
 // ══════════════════════════════════════════════════
-const QUOTE_SLOT_LABELS = { right: 'right (guest) panel', tl: 'top left panel', bl: 'bottom left panel' };
+const quoteSlotLabel = key => ({ right: twoGuests() ? 'Guest 1 panel' : 'right (guest) panel', rb: 'Guest 2 panel', tl: 'top left panel', bl: 'bottom left panel' })[key];
 const NEEDS_BRAND = { social: true, youtube: true, quote: true, quote45: true };
 
 function assetList() {
@@ -1996,12 +2066,17 @@ function assetMissing(a) {
   if (NEEDS_BRAND[a.fmt] && brandError) return 'Not ready \u2014 logo failed to load (reload the page)';
   if (a.card) {
     if (!a.card.text.trim()) return 'Needs quote text';
-    if (!slotData[a.card.slot].img) return 'Needs a photo in the ' + QUOTE_SLOT_LABELS[a.card.slot];
+    if (!slotData[cardSlot(a.card)].img) return 'Needs a photo in the ' + quoteSlotLabel(cardSlot(a.card));
     return null;
   }
-  if (!(slotData.tl.img && slotData.bl.img && slotData.right.img)) return 'Needs all three panel images';
-  if (a.fmt === 'social' && !(episodeNumber() && val('guestName'))) {
-    return 'Needs ' + [!episodeNumber() && 'Episode #', !val('guestName') && 'Guest'].filter(Boolean).join(' and ');
+  if (!panelsFilled()) return 'Needs all ' + (twoGuests() ? 'four' : 'three') + ' panel images';
+  if (a.fmt === 'social') {
+    const needs = [
+      !episodeNumber() && 'Episode #',
+      !guestNameOf(1) && (twoGuests() ? 'Guest 1' : 'Guest'),
+      twoGuests() && !guestNameOf(2) && 'Guest 2'
+    ].filter(Boolean);
+    if (needs.length) return 'Needs ' + needs.join(' and ');
   }
   return null;
 }
@@ -2012,7 +2087,11 @@ function assetName(a) {
   return 'Quote card ' + (quoteCards.indexOf(a.card) + 1) + ' \u00B7 ' + (a.fmt === 'quote45' ? '4:5' : '1:1') + ' \u00B7 ' + QUOTE_LAYOUTS[a.card.layout];
 }
 
-function defaultFilenameBase() { return 'wondercabinet-' + (slugify(val('guestName')) || 'guest'); }
+// One guest: the full name. Two: the last word of each name, so the filename stays short.
+function defaultFilenameBase() {
+  const names = twoGuests() ? guestNames().map(n => n.split(/\s+/).pop()) : guestNames();
+  return 'wondercabinet-' + (slugify(names.join(' ')) || 'guest');
+}
 function filenameBase() {
   // Hand-typed names go through slugify too: a / or \ would make folders inside the zip, and
   // characters like : or ? give odd or invalid download names.
@@ -2158,12 +2237,12 @@ async function exportAsset(a) {
 // Kept for the pipeline add-on and older muscle memory: exports the episode tile.
 function exportImage() { return exportAsset({ fmt: 'tile' }); }
 
-// The images in the three panels, as files, so the art can be rebuilt from the export zip alone.
+// The images in the panels, as files, so the art can be rebuilt from the export zip alone.
 // Uploads keep their original bytes and name. Unsplash search results are saved under Unsplash's own
 // download naming (name-ID-unsplash.jpg) so that re-uploading them fills in the credit automatically.
 async function sourceImageFiles() {
   const files = [], failures = [], used = new Set(), seen = new Set();
-  for (const key of ['tl', 'bl', 'right']) {
+  for (const key of slotKeys()) {
     const p = sourcePool.find(e => e.id === slotData[key].sourceId);
     if (!p || seen.has(p.id)) continue;  // one image in two panels is saved once
     seen.add(p.id);
@@ -2254,8 +2333,8 @@ function generateCreditsMarkdown() {
   const panels = [];
   const tableRows = [];
 
-  [['tl', 'Top left'], ['bl', 'Bottom left'], ['right', 'Right']].forEach(([key, label]) => {
-    const s = slotData[key];
+  slotKeys().forEach(key => {
+    const s = slotData[key], label = slotLabel(key);
     const p = sourcePool.find(e => e.id === s.sourceId);
     if (!p) return;
 
@@ -2275,23 +2354,31 @@ function generateCreditsMarkdown() {
 
   if (panels.length === 0) return null;
 
-  const clockwise = ['tl', 'right', 'bl'].map(k => panels.find(p => p.key === k)).filter(Boolean);
+  const clockwise = ['tl', 'right', 'rb', 'bl'].map(k => panels.find(p => p.key === k)).filter(Boolean);
   const captionParts = clockwise.map(p => poolCredit(sourcePool.find(e => e.id === slotData[p.key].sourceId)));
   const altParts = clockwise.map(p => {
     const pe = sourcePool.find(e => e.id === slotData[p.key].sourceId);
     const desc = pe ? (pe.filename || pe.photographer || p.code) : p.code;
-    return p.label.toLowerCase() + ': [describe ' + desc + ']';
+    return (GUEST_SLOTS.includes(p.key) && twoGuests() ? p.label : p.label.toLowerCase()) + ': [describe ' + desc + ']';
   });
 
-  const guest = val('guestName'), ep = episodeNumber();
+  const guest = guestNames().join(' and '), ep = episodeNumber();
+  const count = twoGuests() ? 'four' : 'three';
+  const cardCredit = (card, fallback) => card.attr.trim() || guestNameOf(cardSpeaker(card)) || fallback;
   const showEp = 'Wonder Cabinet' + (ep ? ' episode ' + ep : '');
-  const readyCards = quoteCards.filter(c => c.text.trim() && slotData[c.slot].img);
+  const readyCards = quoteCards.filter(c => c.text.trim() && slotData[cardSlot(c)].img);
   const cardFile = card => formatFilename('quote', card).replace(/\.jpg$/, '');
   // Inside a quotation set in “ ”, the quote's own double quotes become single ones.
   const nested = t => t.replace(/\u201C/g, '\u2018').replace(/\u201D/g, '\u2019');
   const opening = t => { const w = t.split(/\s+/); return w.slice(0, 8).join(' ') + (w.length > 8 ? '\u2026' : ''); };
-  const panelDesc = card => (card.slot === 'right' ? 'the guest photo' : 'the ' + QUOTE_SLOT_LABELS[card.slot] + ' image') +
-    ' (' + poolCredit(sourcePool.find(e => e.id === slotData[card.slot].sourceId)) + ')';
+  const photoDesc = key => {
+    if (!GUEST_SLOTS.includes(key)) return 'the ' + quoteSlotLabel(key) + ' image';
+    if (!twoGuests()) return 'the guest photo';
+    const n = GUEST_SLOTS.indexOf(key) + 1;
+    return 'the photo of ' + (guestNameOf(n) || 'Guest ' + n);
+  };
+  const panelDesc = card => photoDesc(cardSlot(card)) +
+    ' (' + poolCredit(sourcePool.find(e => e.id === slotData[cardSlot(card)].sourceId)) + ')';
 
   const quoteSection = readyCards.length ? [
     '## Quote Cards',
@@ -2299,8 +2386,8 @@ function generateCreditsMarkdown() {
     ...readyCards.map(card => {
       const text = nested(smartQuotes(card.text.trim()).replace(/\u00A0/g, ' '));
       return '- **' + cardFile(card) + '** (1:1 and 4:5) \u2014 \u201C' + opening(text) + '\u201D \u2014 ' +
-        (card.attr.trim() || guest || 'guest') + ' \u00B7 ' + QUOTE_LAYOUTS[card.layout] + ', ' + COLORWAYS[card.colorway].name +
-        ' \u00B7 CREDIT: ' + poolCredit(sourcePool.find(e => e.id === slotData[card.slot].sourceId));
+        cardCredit(card, 'guest') + ' \u00B7 ' + QUOTE_LAYOUTS[card.layout] + ', ' + COLORWAYS[card.colorway].name +
+        ' \u00B7 CREDIT: ' + poolCredit(sourcePool.find(e => e.id === slotData[cardSlot(card)].sourceId));
     }),
     ''
   ] : [];
@@ -2310,11 +2397,11 @@ function generateCreditsMarkdown() {
     '',
     '_Drafts built from the episode details. Check each against the image, and describe the photos, before publishing._',
     '',
-    '- **' + filenameBase() + '-social:** ' + showEp + (guest ? ' with ' + guest : '') + ': a three-panel photo collage with a green label reading \u201CWonder Cabinet' + (ep ? ', Episode ' + ep : '') + (guest ? ', ' + guest : '') + '.\u201D',
+    '- **' + filenameBase() + '-social:** ' + showEp + (guest ? ' with ' + guest : '') + ': a ' + count + '-panel photo collage with a green label reading \u201CWonder Cabinet' + (ep ? ', Episode ' + ep : '') + (guest ? ', ' + guest : '') + '.\u201D',
     '- **' + filenameBase() + '-youtube:** The Wonder Cabinet logo on green beside the ' + showEp + ' art' + (guest ? ' for ' + guest : '') + '.',
     ...readyCards.map(card => {
       const text = nested(smartQuotes(card.text.trim()).replace(/\u00A0/g, ' '));
-      return '- **' + cardFile(card) + '** (1:1 and 4:5): Quote card. \u201C' + text + '\u201D \u2014 ' + (card.attr.trim() || guest || 'the guest') + ', ' + showEp + '. Set over ' +
+      return '- **' + cardFile(card) + '** (1:1 and 4:5): Quote card. \u201C' + text + '\u201D \u2014 ' + cardCredit(card, 'the guest') + ', ' + showEp + '. Set over ' +
         (card.layout === 'wash' ? 'a blurred, tinted version of ' : 'a ' + COLORWAYS[card.colorway].name.toLowerCase() + ' field beside ') + panelDesc(card) + '.';
     }),
     ''
@@ -2330,7 +2417,7 @@ function generateCreditsMarkdown() {
     '',
     '**feature_image_alt:**  ',
     '_Edit the bracketed descriptions below:_',
-    '`Three-panel collage with green border: ' + altParts.join(', ') + '`',
+    '`' + (twoGuests() ? 'Four' : 'Three') + '-panel collage with green border: ' + altParts.join(', ') + '`',
     '',
     '## Credits',
     '',
@@ -2388,9 +2475,27 @@ function copyCredits() {
 // ══════════════════════════════════════════════════
 // EPISODE + QUOTE CARD INPUTS
 // ══════════════════════════════════════════════════
-function onEpisodeInput() { syncFilenameBase(); updateButtons(); }
+function onEpisodeInput() { syncFilenameBase(); syncSpeakerOptions(); updateButtons(); }
 function onQuoteLayout() { activeCard.layout = document.getElementById('quoteLayout').value; renderQuoteCards(); updateButtons(); }
 function onQuoteSlot() { activeCard.slot = document.getElementById('quoteSlot').value; updateButtons(); }
+
+// The Guest 2 choices exist only at two guests, so both pickers are filled from here.
+function syncQuoteSlotOptions() {
+  const sel = document.getElementById('quoteSlot');
+  const options = twoGuests()
+    ? [['right', 'Guest 1 panel'], ['rb', 'Guest 2 panel']]
+    : [['right', 'Right panel (guest)']];
+  options.push(['tl', 'Top left panel'], ['bl', 'Bottom left panel']);
+  sel.replaceChildren(...options.map(([value, label]) => new Option(label, value)));
+  sel.value = cardSlot(activeCard);
+}
+// Relabels in place, so typing a guest's name never rebuilds the quote list.
+function syncSpeakerOptions() {
+  document.querySelectorAll('.quote-speaker option').forEach(o => {
+    const name = guestNameOf(Number(o.value));
+    o.textContent = 'Guest ' + o.value + (name ? ' \u2014 ' + name : '');
+  });
+}
 function onSocialSlot() { socialState.slot = document.getElementById('socialSlot').value; updateButtons(); }
 
 // The strip (left column) and the wording list (right column) are rebuilt only when cards are added,
@@ -2458,12 +2563,25 @@ function renderQuoteList() {
     const attr = document.createElement('input');
     attr.type = 'text';
     attr.value = card.attr;
-    attr.placeholder = 'Credit line \u2014 defaults to the guest name';
+    attr.placeholder = 'Credit line \u2014 defaults to the ' + (twoGuests() ? 'speaker\u2019s' : 'guest') + ' name';
     attr.setAttribute('aria-label', 'Credit line for quote ' + (i + 1));
     attr.oninput = () => { card.attr = attr.value; updateButtons(); };
-    row.append(head, ta, attr);
+    row.append(head, ta);
+    if (twoGuests()) {
+      const speaker = document.createElement('label');
+      speaker.className = 'quote-speaker';
+      const sel = document.createElement('select');
+      sel.setAttribute('aria-label', 'Speaker for quote ' + (i + 1));
+      sel.append(new Option('', 1), new Option('', 2));
+      sel.value = card.speaker;
+      sel.onchange = () => { card.speaker = Number(sel.value); updateButtons(); };
+      speaker.append('Speaker', sel);
+      row.appendChild(speaker);
+    }
+    row.appendChild(attr);
     list.appendChild(row);
   });
+  syncSpeakerOptions();
 }
 
 function drawQuoteThumbs() {
@@ -2479,7 +2597,7 @@ function drawQuoteThumbs() {
 function selectQuoteCard(card) {
   activeCard = card;
   document.getElementById('quoteLayout').value = card.layout;
-  document.getElementById('quoteSlot').value = card.slot;
+  document.getElementById('quoteSlot').value = cardSlot(card);
   if (isQuoteFormat(activeFormat)) syncZoomSlider(card.zoom);
   renderSwatches();
   renderQuoteCards();
@@ -2569,8 +2687,8 @@ function renderSwatches() {
 // SAVED COMBOS
 // ══════════════════════════════════════════════════
 function saveCombo() {
-  const combo = {};
-  ['tl', 'bl', 'right'].forEach(k => {
+  const combo = { guests: guestCount };
+  slotKeys().forEach(k => {
     const s = slotData[k];
     const poolEntry = sourcePool.find(p => p.id === s.sourceId);
     combo[k] = {
@@ -2580,7 +2698,7 @@ function saveCombo() {
       panX: s.panX, panY: s.panY, zoom: s.zoom
     };
   });
-  combo.label = slotData.tl.code + ' + ' + slotData.bl.code + ' + ' + slotData.right.code;
+  combo.label = slotKeys().map(k => slotData[k].code).join(' + ');
   savedCombos.push(combo);
   renderSaved();
 }
@@ -2593,8 +2711,8 @@ function renderSaved() {
     div.className = 'saved-mini';
     div.onclick = () => loadCombo(i);
     const grid = document.createElement('div');
-    grid.className = 'mini-grid';
-    [['tl', 'tl'], ['right', 'rt'], ['bl', 'bl']].forEach(([key, cls]) => {
+    grid.className = 'mini-grid' + (combo.guests === 2 ? ' two-guests' : '');
+    [['tl', 'tl'], ['right', 'rt'], ['rb', 'rb'], ['bl', 'bl']].filter(([key]) => combo[key]).forEach(([key, cls]) => {
       let el;
       if (combo[key].thumbUrl) {
         el = document.createElement('img');
@@ -2624,7 +2742,8 @@ function renderSaved() {
 
 function loadCombo(i) {
   const combo = savedCombos[i];
-  ['tl', 'bl', 'right'].forEach(k => {
+  setGuestCount(combo.guests);
+  slotKeys().forEach(k => {
     const entry = sourcePool.find(p => p.id === combo[k].sourceId);
     if (!entry || !entry.img) return;
     const sd = slotData[k];
@@ -2661,7 +2780,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape') closeLightbo
 // RESIZE HANDLER
 // ══════════════════════════════════════════════════
 window.addEventListener('resize', () => {
-  ['tl', 'bl', 'right'].forEach(k => { if (slotData[k].img) renderSlot(k); });
+  slotKeys().forEach(renderSlot);
 });
 
 // ══════════════════════════════════════════════════
@@ -2669,6 +2788,7 @@ window.addEventListener('resize', () => {
 // ══════════════════════════════════════════════════
 window.addEventListener('load', () => {
   setActiveSlot('tl');
+  syncQuoteSlotOptions();
   renderSwatches();
   renderQuoteCards();
   setFormat('tile');
