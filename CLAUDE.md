@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## What this is
 
-A producer-facing browser tool that composes 3-panel Wonder Cabinet episode art and exports a
+A producer-facing browser tool that composes Wonder Cabinet episode art (3 panels, or 4 for two guests) and exports a
 3000×3000 JPG plus a `credits.md`. Deliberately dependency-free: **no package.json, no build step,
 no framework, no tests.** The whole app is `public/index.html` (~2,600 lines: inline `<style>`,
 markup, then one `<script>` of plain globals). The only server-side code is
@@ -55,6 +55,9 @@ change.
   filenames, mis-crediting them silently. There's a comment marking this in `handleFiles()`.
 - **Inline `onclick` handlers everywhere.** Functions are globals bound via HTML attributes.
   Converting the script to `type="module"` breaks every handler at once.
+- **Loop over `slotKeys()`, not a hardcoded slot list.** It returns the panels in use for the current guest
+  count. Guest 2's slot (`rb`) keeps its photo while hidden at one guest, so `ALL_SLOTS` is only for
+  bookkeeping. Read a card through `cardSlot()` / `cardSpeaker()` for the same reason.
 - **No persistence.** Source pool, panels, and Saved Combinations are in-memory only; a reload
   discards them. Don't assume state survives navigation.
 - **Layout constants are duplicated.** The spec table in `README.md` mirrors the constants under
