@@ -128,7 +128,7 @@ them puts API access at risk.
 
 Everything the episode can produce is listed in **Export Preview** at the bottom of the page, each with
 its own Export button. **Export all ready** downloads one zip containing every ready asset,
-`credits.md`, and a `source-images/` folder holding the images in the panels, so the art can be
+`credits.md`, and a `source-images/` folder holding the images in the panels and on finished quote cards, so the art can be
 rebuilt later (to add a quote card, say) from the zip alone. Uploaded images keep their original file and
 name. Unsplash search results are saved as `photographer-name-ID-unsplash.jpg`, Unsplash's own download
 naming, so dropping them back into the tool fills in the credit. The zip uses JSZip 3.10.1 from cdnjs,
@@ -195,6 +195,9 @@ Matches podcast-publishing-suite's `youtube-thumb-bg` (commit 45e89bb) to within
 | Tile | Scaled to 1080×1080 at x 840 |
 
 ### Quote cards (`QUOTE_GEOM`)
+
+A card's photo can be any image in Your Images. Until you pick one it's on **Auto**, which follows its
+speaker's panel. A picked photo stays put when the panels change, and gets its own line in `credits.md`.
 
 Laid out on a 1080px-wide base and scaled to the output (×2.78 for the 3000px 1:1). 4:5 is 1080×1350.
 

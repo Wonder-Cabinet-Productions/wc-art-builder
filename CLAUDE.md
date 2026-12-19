@@ -57,7 +57,8 @@ change.
   Converting the script to `type="module"` breaks every handler at once.
 - **Loop over `slotKeys()`, not a hardcoded slot list.** It returns the panels in use for the current guest
   count. Guest 2's slot (`rb`) keeps its photo while hidden at one guest, so `ALL_SLOTS` is only for
-  bookkeeping. Read a card through `cardSlot()` / `cardSpeaker()` for the same reason.
+  bookkeeping. Read a card's photo through `cardSource()` / `cardImg()` and its speaker through
+  `cardSpeaker()`, never `card.sourceId` or `card.speaker`: both have fallbacks.
 - **No persistence.** Source pool, panels, and Saved Combinations are in-memory only; a reload
   discards them. Don't assume state survives navigation.
 - **Layout constants are duplicated.** The spec table in `README.md` mirrors the constants under
